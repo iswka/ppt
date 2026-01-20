@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unity China AI Strategy - Unified Full Vision</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg-color: #F1F5F9;
+            --slide-bg: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --border-color: #E2E8F0;
+            --text-main: #0F172A;
+            --text-sub: #64748B;
+            --blue: #2563EB;
+            --indigo: #4F46E5;
+            --rose: #E11D48;
+            --teal: #0D9488;
+            --slate-800: #1E293B;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%), 
+                              radial-gradient(at 100% 100%, rgba(79, 70, 229, 0.05) 0px, transparent 50%);
+            font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide-frame {
+            width: 96vw;
+            height: 94vh;
+            background-color: var(--slide-bg);
+            border-radius: 16px;
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.12);
+            padding: 2vh 2vw;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header Area */
+        .header {
+            height: 10vh;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2vh;
+            padding-bottom: 1vh;
+        }
+        .header h1 { 
+            font-size: 3.2vh; 
+            font-weight: 800; 
+            color: var(--text-main); 
+            letter-spacing: -0.02em;
+        }
+        .header .subtitle { 
+            font-size: 1.6vh; 
+            color: var(--indigo); 
+            background: #EEF2FF; 
+            padding: 0.6vh 1.2vw; 
+            border-radius: 20px; 
+            font-weight: 600; 
+            letter-spacing: 0.05em;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 22fr 53fr 25fr;
+            gap: 2vw;
+            height: 75vh;
+        }
+
+        /* Common Panel Styles - Cleaner */
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.2vh 1.2vw;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 12px -2px rgba(0,0,0,0.03);
+            gap: 0.5vh;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            font-size: 1.5vh;
+            font-weight: 800;
+            color: var(--text-sub);
+            margin-bottom: 2.5vh;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #F1F5F9;
+            padding-bottom: 1vh;
+            display: flex;
+            align-items: center;
+        }
+        .panel-header::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 1.6vh;
+            background: var(--indigo);
+            margin-right: 0.8vw;
+            border-radius: 2px;
+        }
+
+        /* Left Side: Ecosystem Graph (Optimized) */
+        .ecosystem-container {
+            background: #F4F9FF;
+            border: 1px solid #E1EBF5;
+            border-radius: 8px;
+            padding: 1vh 0.8vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            margin-top: 1vh;
+        }
+        .eco-header-pill {
+            font-size: 1.2vh; font-weight: 800; color: #2D58A6;
+            background: #DEEAFB; padding: 0.4vh 1vw; border-radius: 4px; margin-bottom: 1.5vh;
+            z-index: 6;
+        }
+        .circle-path-wrapper { position: relative; width: 8vw; height: 8vw; }
+        .circle-path-line { position: absolute; width: 100%; height: 100%; border: 1.5px solid #D9E4F2; border-radius: 50%; }
+        .center-codely-box {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 3vw; height: 3vw; background: white; border: 2.5px solid #000; border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .center-codely-box .logo-text { font-size: 1.3vh; font-weight: 900; }
+        .center-codely-box .brand-name { font-size: 0.6vh; font-weight: 700; }
+        .eco-node-item {
+            position: absolute; background: white; border-radius: 50%; width: 2.5vw; height: 2.5vw;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08); border: 1px solid #F0F4F8; z-index: 5;
+        }
+        .node-icon { font-size: 1.2vh; margin-bottom: 1px; }
+        .node-label { font-size: 0.75vh; font-weight: 800; }
+        .pos-editor { top: 0; left: 50%; transform: translate(-50%, -50%); }
+        .pos-web { top: 50%; right: 0; transform: translate(50%, -50%); }
+        .pos-cloud { bottom: 0; right: 15%; transform: translate(50%, 50%); }
+        .pos-dev { bottom: 0; left: 15%; transform: translate(-50%, 50%); }
+        .pos-ide { top: 50%; left: 0; transform: translate(-50%, -50%); }
+
+        /* Vision Section Style */
+        .section-header {
+            font-size: 1.5vh; font-weight: 800; color: var(--indigo);
+            display: flex; align-items: center; gap: 0.6vw; margin-bottom: 0.4vh;
+        }
+        .section-header::before { content: ''; width: 3px; height: 1.5vh; background: var(--indigo); border-radius: 2px; }
+
+        .vision-card { margin-bottom: 0.5vh; }
+        .vision-card h4 { font-size: 1.8vh; font-weight: 700; color: var(--text-main); margin-bottom: 0.6vh; }
+        .vision-card p { font-size: 1.4vh; color: var(--text-sub); line-height: 1.5; }
+
+        .content-block { margin-bottom: 0.5vh; }
+        .content-block p { font-size: 1.4vh; color: var(--text-sub); line-height: 1.5; }
+
+        .pain-box {
+            background: #FFF1F2;
+            border: 1px solid #FECDD3;
+            border-radius: 8px;
+            padding: 1.5vh;
+            margin-top: 0.5vh;
+        }
+        .pain-title { color: #BE123C; font-weight: 700; font-size: 1.5vh; margin-bottom: 1vh; }
+        .pain-list li { 
+            font-size: 1.3vh; 
+            color: #9F1239; 
+            margin-bottom: 0.5vh; 
+            list-style: none;
+            padding-left: 1vw;
+            position: relative;
+        }
+        .pain-list li::before {
+            content: "•";
+            color: #E11D48;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Center Column: Architecture - The "Chip" Look */
+        .arch-wrapper {
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1vh 0;
+        }
+
+        .flow-row {
+            display: flex;
+            justify-content: center;
+            gap: 1vw;
+            width: 100%;
+        }
+
+        .node {
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 1.2vh 1.5vw;
+            text-align: center;
+            font-size: 1.5vh;
+            font-weight: 600;
+            color: #334155;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            min-width: 9vw;
+        }
+
+        .brain-box {
+            width: 100%;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 2.5vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.2vh;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(37, 99, 235, 0.03);
+        }
+        .brain-box::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 30%; right: 30%;
+            height: 3px;
+            background: var(--blue);
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+        }
+
+        .brain-title {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 2vh;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 1.5vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5vw;
+        }
+        
+        .sub-node {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            color: #475569;
+            font-size: 1.3vh;
+            padding: 1.2vh;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .moat-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5vw;
+            width: 100%;
+        }
+        .moat-col {
+            background: #F0FDFA;
+            border: 1px solid #CCFBF1;
+            padding: 1.5vh;
+            border-radius: 8px;
+        }
+        .moat-header { color: #0F766E; font-weight: 700; font-size: 1.5vh; margin-bottom: 1vh; text-align: center; }
+        .moat-detail { font-size: 1.3vh; color: #334155; line-height: 1.5; }
+
+        .kernel-box {
+            width: 100%;
+            background: #1E293B;
+            color: #F8FAFC;
+            text-align: center;
+            padding: 2vh;
+            border-radius: 8px;
+            font-size: 1.8vh;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .arrow { font-size: 2vh; color: #94A3B8; margin: 0.5vh 0; }
+
+        /* Cloud Editor Architecture */
+        .cloud-input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.6vw;
+            width: 100%;
+            margin-bottom: 0.3vh;
+        }
+        .cloud-input-box {
+            background: #F0F9FF;
+            border: 1px solid #BAE6FD;
+            border-radius: 4px;
+            padding: 0.5vh;
+            font-size: 1.2vh;
+        }
+        .cloud-input-box h5 {
+            color: #0369A1;
+            font-weight: 700;
+            font-size: 1.2vh;
+            margin-bottom: 0.3vh;
+            text-align: center;
+        }
+        .cloud-input-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.9vh;
+            color: #0C4A6E;
+            line-height: 1.2;
+        }
+        .cloud-input-box li::before {
+            content: "•";
+            margin-right: 0.3vw;
+        }
+
+        .cloud-editor-box {
+            width: 100%;
+            background: #1E293B;
+            border-radius: 6px;
+            padding: 0.8vh;
+            color: white;
+            text-align: center;
+            margin: 0.3vh 0;
+        }
+        .cloud-editor-title {
+            font-size: 1.2vh;
+            font-weight: 800;
+            margin-bottom: 0.4vh;
+        }
+        .cloud-editor-subs {
+            display: flex;
+            justify-content: center;
+            gap: 1.2vw;
+            font-size: 1vh;
+            font-weight: 600;
+        }
+        .cloud-editor-sub {
+            background: rgba(255,255,255,0.1);
+            padding: 0.4vh 1vw;
+            border-radius: 4px;
+        }
+
+        .cloud-output-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.6vw;
+            width: 100%;
+            margin-top: 0.3vh;
+        }
+        .cloud-output-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 4px;
+            padding: 0.5vh;
+            font-size: 1.2vh;
+        }
+        .cloud-output-box h5 {
+            color: #334155;
+            font-weight: 700;
+            font-size: 1.2vh;
+            margin-bottom: 0.3vh;
+            text-align: center;
+        }
+        .cloud-output-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.9vh;
+            color: #64748B;
+            line-height: 1.2;
+        }
+        .cloud-output-box li::before {
+            content: "•";
+            margin-right: 0.3vw;
+        }
+
+        /* Value Cards */
+        .value-card {
+            padding: 1.5vh; border-radius: 8px; border-left: 3px solid var(--indigo); background: #F8FAFC;
+        }
+        .value-card h4 { font-size: 1.5vh; font-weight: 800; color: var(--text-main); margin-bottom: 0.6vh; }
+        .value-card p { font-size: 1.3vh; color: var(--text-sub); line-height: 1.5; }
+
+        /* Right Column: Next-Gen Editor - Modern & Structured */
+        .nextgen-container {
+            flex: 1;
+            flex-direction: column;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .nextgen-section h4 {
+            font-size: 1.5vh;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.8vh;
+            display: flex;
+            align-items: center;
+            gap: 0.6vw;
+            padding-bottom: 0.5vh;
+        }
+        .nextgen-section h4::before {
+            content: '';
+            width: 4px;
+            height: 1.6vh;
+            background: linear-gradient(180deg, var(--indigo) 0%, var(--blue) 100%);
+            border-radius: 2px;
+        }
+        .nextgen-cards-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5vw;
+            margin-bottom: 0.5vh;
+        }
+        .nextgen-card {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+            border: 1px solid #E2E8F0;
+            border-left: 3px solid var(--indigo);
+            border-radius: 8px;
+            padding: 0.8vh 0.6vw;
+            margin-bottom: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .nextgen-card h5 {
+            font-size: 1.2vh;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.4vh;
+            display: flex;
+            align-items: center;
+            gap: 0.3vw;
+        }
+        .nextgen-card h5::before {
+            content: '▸';
+            color: var(--indigo);
+            font-size: 1.2vh;
+        }
+        .nextgen-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .nextgen-card li {
+            font-size: 1.2vh;
+            color: var(--text-sub);
+            line-height: 1.4;
+            margin-bottom: 0.2vh;
+            padding-left: 0.8vw;
+            position: relative;
+        }
+        .nextgen-card li::before {
+            content: "•";
+            color: var(--indigo);
+            font-weight: bold;
+            position: absolute;
+            left: 0.3vw;
+        }
+        .nextgen-card li strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        .service-cards-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5vw;
+            margin-bottom: 0.5vh;
+        }
+        .service-card {
+            background: #F0F9FF;
+            border: 1px solid #BAE6FD;
+            border-left: 3px solid #0369A1;
+            border-radius: 8px;
+            padding: 0.8vh 0.6vw;
+            margin-bottom: 0;
+        }
+        .service-card h5 {
+            font-size: 1.2vh;
+            font-weight: 700;
+            color: #0369A1;
+            margin-bottom: 0.4vh;
+        }
+        .service-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .service-card li {
+            font-size: 1.2vh;
+            color: #0C4A6E;
+            line-height: 1.4;
+            margin-bottom: 0.2vh;
+            padding-left: 0.8vw;
+            position: relative;
+        }
+        .service-card li::before {
+            content: "•";
+            color: #0369A1;
+            position: absolute;
+            left: 0;
+        }
+        .editor-center-card {
+            flex: 1;
+            background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+            border: 2px solid #1E3A8A;
+            border-radius: 12px;
+            padding: 3vh 1vw;
+            margin: 1vh 0;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
+            position: relative;
+            z-index: 10;
+        }
+        .editor-center-card h5 {
+            font-size: 1.5vh;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.4vh;
+            text-align: center;
+        }
+        .editor-center-card .editor-parts {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            gap: 1vw;
+            margin-top: 2.8vh;
+        }
+        .editor-part {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            padding: 0.6vh 0.6vw;
+            text-align: center;
+            flex: 1;
+        }
+        .editor-part strong {
+            display: block;
+            font-size: 1.3vh;
+            color: white;
+            margin-bottom: 0.2vh;
+        }
+        .editor-part span {
+            font-size: 1.2vh;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .arrow-connector {
+            position: relative;
+            height: 1vh;
+            margin: 0.4vh 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .arrow-connector::before {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 10px solid #3B82F6;
+        }
+        .arrow-connector::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: #3B82F6;
+        }
+        .arrow-connector-up {
+            position: relative;
+            height: 1vh;
+            margin: 0.4vh 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .arrow-connector-up::before {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 10px solid #3B82F6;
+        }
+        .arrow-connector-up::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: #3B82F6;
+        }
+
+        .footer {
+            position: absolute; bottom: 1.5vh; left: 2vw; right: 2vw;
+            display: flex; justify-content: space-between; font-size: 1vh; color: var(--text-sub);
+            border-top: 1px solid #F1F5F9; padding-top: 0.8vh;
+        }
+    </style>
+</head>
+<body>
+
+<div class="slide-frame">
+    <div class="header">
+        <h1>团结引擎生态全局 AI Agent <span style="font-size: 2vh; color:#64748b; font-weight:400; margin-left: 1vw;">让天下没有难做的 3D 内容</span></h1>
+        <div class="subtitle">THE AGENTIC 3D ENGINE</div>
+    </div>
+
+    <div class="grid-container">
+        <!-- 1. Strategic Vision & Ecosystem -->
+        <div class="panel">
+            <div class="section-header">战略愿景</div>
+            
+            <div class="vision-card">
+                <h4>1. 意图即创造</h4>
+                <p>从"手写代码"转向"自然语言编程"。用户描述需求，Agent 自动拆解并操作引擎。</p>
+            </div>
+
+            <div class="vision-card">
+                <h4>2. 多端统一</h4>
+                <p>引擎内置，覆盖 IDE、CLI、Web。无论身在何处，都能获得一致、连贯的上下文和强大的 AI 辅助。</p>
+            </div>
+
+            <div class="vision-card">
+                <h4>3. 持续进化</h4>
+                <p>建立数据闭环。用户的每一次修正，都成为垂直模型的微调数据。</p>
+            </div>
+
+            <div class="ecosystem-container" style="margin-top: 0.5vh;">
+                <div class="eco-header-pill">团结引擎内容开发生态</div>
+                <div class="circle-path-wrapper">
+                    <div class="circle-path-line"></div>
+                    <div class="center-codely-box">
+                        <svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+                        width="100%" viewBox="0 0 640 640" enable-background="new 0 0 640 640" xml:space="preserve">
+                        <path fill="#000000" opacity="1.000000" stroke="#000000" stroke-width="8" stroke-linejoin="round" 
+                            d="
+                        M570.347351,375.000122 
+                            C570.347778,403.830292 570.239807,432.161255 570.459473,460.489746 
+                            C570.494202,464.977661 568.919495,467.330597 565.164856,469.499817 
+                            C485.258789,515.665649 405.409790,561.930237 325.604279,608.269714 
+                            C322.309326,610.182922 319.831085,610.223999 316.489258,608.282959 
+                            C240.577530,564.189758 164.598297,520.212708 88.632294,476.212891 
+                            C84.164009,473.624817 79.766777,470.903748 75.209808,468.483032 
+                            C72.489601,467.038025 71.601944,465.084442 71.603905,462.065491 
+                            C71.664825,368.076050 71.663811,274.086578 71.604080,180.097137 
+                            C71.602173,177.088959 72.529732,175.236130 75.203873,173.688217 
+                            C133.307861,140.054703 191.365799,106.341606 249.430710,72.640556 
+                            C271.619629,59.762039 293.841553,46.939449 315.952240,33.927887 
+                            C319.533569,31.820368 322.254242,31.764574 325.959381,33.922203 
+                            C390.310303,71.396004 454.757141,108.705063 519.176025,146.062195 
+                            C535.028564,155.255249 550.791321,164.605957 566.745605,173.618225 
+                            C570.256042,175.601166 570.371643,178.249557 570.369873,181.521439 
+                            C570.334717,245.847641 570.345581,310.173859 570.347351,375.000122 
+                        M477.087372,488.533752 
+                            C497.573181,476.703674 518.050415,464.858673 538.554321,453.060089 
+                            C541.541077,451.341492 543.761353,449.721039 543.754150,445.497803 
+                            C543.613037,362.510406 543.629822,279.522644 543.715698,196.535110 
+                            C543.719299,193.061050 542.513977,191.071259 539.538818,189.412155 
+                            C529.355957,183.733795 519.289307,177.846146 509.197968,172.004425 
+                            C447.928314,136.536179 386.653687,101.076355 325.428314,65.531845 
+                            C322.348877,63.744080 319.983093,63.598228 316.792938,65.469513 
+                            C294.523926,78.532074 272.128540,91.379181 249.774994,104.297592 
+                            C201.605148,132.135574 153.473892,160.040787 105.210892,187.716263 
+                            C100.139381,190.624405 98.169090,193.837189 98.186028,199.852097 
+                            C98.414093,280.839417 98.397598,361.827698 98.226616,442.815277 
+                            C98.215317,448.169189 99.828659,451.109924 104.508125,453.804932 
+                            C175.243439,494.543030 245.871216,535.467896 316.472595,576.437927 
+                            C319.553314,578.225647 321.903870,578.446167 325.102142,576.586548 
+                            C375.506836,547.279114 425.985291,518.098572 477.087372,488.533752 
+                        z"/>
+                        <path fill="#000000" opacity="1.000000" stroke="#000000" stroke-width="8" stroke-linejoin="round" 
+                            d="
+                        M304.060791,251.411499 
+                            C292.951202,251.464157 293.950531,250.314987 293.942413,261.059814 
+                            C293.910980,302.708923 293.944336,344.358246 293.765320,386.006714 
+                            C293.748383,389.952911 295.101410,390.734497 298.654877,390.717224 
+                            C322.311066,390.602142 345.969086,390.781189 369.623993,390.573395 
+                            C374.375610,390.531647 376.253174,391.888214 375.967896,396.750610 
+                            C375.636658,402.396118 375.832672,408.074463 375.858246,413.738281 
+                            C375.872223,416.832581 374.545563,418.246521 371.328339,418.203674 
+                            C344.019348,417.840240 316.685760,419.097961 289.403107,417.198151 
+                            C278.296814,416.424744 269.267883,407.775970 267.449463,396.620483 
+                            C266.890228,393.189575 266.703125,389.664307 266.699097,386.181824 
+                            C266.650208,343.874451 266.699158,301.566956 266.626709,259.259644 
+                            C266.617859,254.074326 267.080200,248.953140 267.808807,243.856110 
+                            C269.176666,234.287476 279.717712,225.266891 290.020905,224.710510 
+                            C316.819458,223.263428 343.642822,224.202408 370.452850,223.868301 
+                            C374.186310,223.821777 376.037170,225.008728 375.938538,228.981003 
+                            C375.798004,234.641266 375.786285,240.313675 375.995789,245.970657 
+                            C376.144928,249.997696 374.719025,251.520447 370.519958,251.488998 
+                            C348.530792,251.324295 326.539703,251.411713 304.060791,251.411499 
+                        z"/>
+                        <path fill="#000000" opacity="1.000000" stroke="#000000" stroke-width="8" stroke-linejoin="round" 
+                            d="
+                        M222.034836,431.223480 
+                            C195.576385,423.076324 175.598557,396.865936 174.628952,369.506195 
+                            C174.434387,364.016510 173.812454,358.520538 173.975784,353.045044 
+                            C174.177856,346.271301 170.799622,342.130798 165.242874,339.179352 
+                            C164.655045,338.867126 164.077621,338.415253 163.449875,338.316162 
+                            C153.650101,336.768738 151.668106,330.331787 153.023239,321.771301 
+                            C153.074738,321.446014 153.075089,321.100006 153.028564,320.773743 
+                            C151.801468,312.168884 153.631805,306.137878 163.500092,303.537842 
+                            C171.394272,301.457916 174.512329,294.955048 174.026566,286.422577 
+                            C172.922226,267.024719 177.371292,249.053833 189.560684,233.490891 
+                            C201.969589,217.647690 217.987198,208.884628 239.215225,208.565430 
+                            C239.215225,216.506973 239.452332,224.091751 239.096939,231.648666 
+                            C238.957413,234.615173 235.801529,233.833389 233.807266,233.994507 
+                            C218.044769,235.268005 207.784409,243.940491 201.599472,257.975250 
+                            C199.841705,261.963959 199.380219,266.317841 199.357101,270.668854 
+                            C199.306610,280.165466 199.220352,289.663696 199.349319,299.158508 
+                            C199.393051,302.376862 198.482635,304.915283 196.277756,307.254211 
+                            C193.540146,310.158264 191.219986,313.459534 188.447266,316.325836 
+                            C185.257996,319.622803 185.369400,322.630066 188.471619,325.781097 
+                            C188.818741,326.133667 189.000381,326.669678 189.379120,326.967590 
+                            C198.775955,334.359619 200.372147,344.288727 199.425919,355.491364 
+                            C198.826782,362.584747 198.701538,369.932129 199.858810,376.917938 
+                            C202.817551,394.778107 216.470032,406.909821 234.757935,408.496735 
+                            C238.604752,408.830566 239.503616,410.230988 239.401001,413.684875 
+                            C239.213516,419.994995 239.347656,426.314697 239.347656,432.840210 
+                            C233.272903,434.292236 227.862457,432.695190 222.034836,431.223480 
+                        z"/>
+                        <path fill="#000000" opacity="1.000000" stroke="#000000" stroke-width="8" stroke-linejoin="round" 
+                            d="
+                        M451.733734,409.658691 
+                            C438.914825,424.716309 423.452728,433.533203 402.732544,433.404999 
+                            C402.732544,425.780762 402.705353,418.524750 402.746643,411.269104 
+                            C402.762085,408.554108 404.871399,408.761963 406.690918,408.656433 
+                            C419.402130,407.918915 428.967621,401.778503 436.395050,391.692413 
+                            C440.737671,385.795319 442.455444,379.145844 442.612152,372.043823 
+                            C442.810608,363.049835 442.911102,354.043488 442.653717,345.053894 
+                            C442.520996,340.416962 443.596893,336.711853 446.994080,333.408325 
+                            C449.841003,330.639832 452.091125,327.265778 454.699615,324.240997 
+                            C456.509125,322.142639 456.644958,320.193085 454.814270,318.041748 
+                            C453.522491,316.523743 452.642487,314.570862 451.152069,313.320679 
+                            C443.865021,307.208069 442.064728,299.482605 442.545929,290.230072 
+                            C443.018494,281.143036 443.436829,271.937592 441.768616,262.828003 
+                            C439.149200,248.524338 424.827759,235.351181 410.316772,234.141922 
+                            C402.209137,233.466309 402.606506,234.610031 402.637451,225.787399 
+                            C402.650299,222.121628 402.628204,218.455734 402.645996,214.790009 
+                            C402.676056,208.592606 403.106262,208.060760 409.167511,208.747482 
+                            C426.971680,210.764633 441.262482,219.111649 452.228973,233.187622 
+                            C463.881104,248.143661 468.464111,265.268280 468.158478,284.063110 
+                            C467.931580,298.015228 470.406128,301.315796 483.685059,305.768463 
+                            C487.728668,307.124329 489.199371,309.216858 489.002380,313.351898 
+                            C488.741119,318.837433 488.865173,324.348633 489.014954,329.843597 
+                            C489.105011,333.148071 487.933441,335.172882 484.599518,336.017029 
+                            C482.518036,336.544006 480.515442,337.444702 478.540863,338.320618 
+                            C471.722687,341.345032 467.871704,345.991211 467.984558,354.088837 
+                            C468.153503,366.206268 468.057709,378.407227 463.097565,389.904633 
+                            C460.111481,396.826233 456.313995,403.254700 451.733734,409.658691 
+                        z"/>
+                        </svg>
+                    </div>
+                    
+                    <div class="eco-node-item pos-editor"><span class="node-icon">💻</span><span class="node-label">Editor</span></div>
+                    <div class="eco-node-item pos-web"><span class="node-icon">🌐</span><span class="node-label">Web</span></div>
+                    <div class="eco-node-item pos-cloud"><span class="node-icon">☁️</span><span class="node-label">Cloud</span></div>
+                    <div class="eco-node-item pos-dev"><span class="node-icon">👤</span><span class="node-label">Dev</span></div>
+                    <div class="eco-node-item pos-ide"><span class="node-icon">🛠️</span><span class="node-label">IDE</span></div>
+                </div>
+                <div class="content-block" style="margin-top: 1vh; text-align: center; z-index: 6;">
+                    <p>Codely 是连接全局的多端一体化 AI Agent 产品</p>
+                </div>
+            </div>
+
+            <div class="pain-box" style="margin-top: 0.5vh;">
+                <div class="pain-title">当前市场痛点</div>
+                <ul class="pain-list">
+                    <li><strong>幻觉严重：</strong> 通用模型易捏造不存在的 API。</li>
+                    <li><strong>工程盲区：</strong> 不懂 GUID 引用与 Meta 依赖。</li>
+                    <li><strong>能力受限：</strong> 竞品仅只读，无权修改引擎资产。</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 2. Architecture Diagram (High Density) -->
+        <div class="panel" style="background: #fff;">
+            <div class="panel-header" style="color: var(--blue); text-align: center; border:none;">系统架构图 (System Architecture)</div>
+            <div class="arch-wrapper">
+                
+                <!-- Input -->
+                <div class="flow-row">
+                    <div class="node">CLI / Terminal</div>
+                    <div class="node">VS Code Extension</div>
+                    <div class="node">Unity Editor Window</div>
+                </div>
+                
+                <div class="arrow">⬇</div>
+
+                <!-- Brain (Detailed) -->
+                <div class="brain-box">
+                    <div class="brain-title">🤖 Codely Agent (中枢大脑)</div>
+                    <div class="sub-node">Context Manager<br>(上下文管理)</div>
+                    <div class="sub-node">Task Planner<br>(任务拆解)</div>
+                    <div class="sub-node">RAG Engine<br>(知识检索)</div>
+                    <div class="sub-node">Code Generator<br>(代码生成)</div>
+                    <div class="sub-node">Self-Correction<br>(自我修正)</div>
+                    <div class="sub-node">Tool Selector<br>(工具路由)</div>
+                </div>
+
+                <div class="arrow">⬇</div>
+
+                <!-- Moats (Detailed) -->
+                <div class="moat-container">
+                    <div class="moat-col">
+                        <div class="moat-header">MOAT I: 全工程认知</div>
+                        <div class="moat-detail">
+                            • <strong>Project Graph:</strong> 建立脚本与资产的引用关系图谱。<br>
+                            • <strong>GUID Resolver:</strong> 自动修复 .meta 文件冲突。<br>
+                            • <strong>Dependency Check:</strong> 编译前静态分析。
+                        </div>
+                    </div>
+                    <div class="moat-col" style="background: #eff6ff; border-color: var(--blue);">
+                        <div class="moat-header" style="color: var(--blue);">MOAT II: 执行能力</div>
+                        <div class="moat-detail">
+                            • <strong>Unity Functools:</strong> 封装 2000+ Editor API。<br>
+                            • <strong>Scene Manipulator:</strong> 场景物体自动摆放。<br>
+                            • <strong>Build Pipeline:</strong> 自动化打包与部署。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow">⬇</div>
+
+                <!-- Kernel -->
+                <div class="kernel-box">
+                    UNITY ENGINE KERNEL (C++ / C#)
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Next-Gen Editor (Right) -->
+        <div class="panel">
+            <div class="nextgen-container">
+                <div class="nextgen-section">
+                    <h4>下一代云上编辑器</h4>
+                    
+                    <div class="service-cards-row">
+                        <div class="service-card">
+                            <h5>记忆 (Memory)</h5>
+                            <ul>
+                                <li>统一上下文</li>
+                                <li>完整权限管理</li>
+                                <li>一键回滚</li>
+                            </ul>
+                        </div>
+    
+                        <div class="service-card" style="background: #F0FDFA; border-color: #CCFBF1; border-left-color: #0F766E;">
+                            <h5 style="color: #0F766E;">资产 (Assets)</h5>
+                            <ul style="color: #0C4A6E;">
+                                <li>Asset store</li>
+                                <li>2D/3D/视频生成</li>
+                                <li>资产处理pipeline</li>
+                            </ul>
+                        </div>
+    
+                        <div class="service-card" style="background: #FDF2F8; border-color: #FBCFE8; border-left-color: #BE185D;">
+                            <h5 style="color: #BE185D;">Agent Market</h5>
+                            <ul style="color: #9F1239;">
+                                <li>第一方专业Agent</li>
+                                <li>第三方Agent</li>
+                                <li>第三方MCP集成</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    
+                </div>
+    
+                <div style="flex: 1; display: flex; flex-direction: column; margin: 1vh 0;">
+                    <div class="arrow-connector-up"></div>
+                
+                    <div class="editor-center-card">
+                        <h5>云上的下一代编辑器</h5>
+                        <div class="editor-parts">
+                            <div class="editor-part">
+                                <strong>Core</strong>
+                                <span>编排中心</span>
+                            </div>
+                            <div class="editor-part">
+                                <strong>GUI</strong>
+                                <span>LUI+图形化</span>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="arrow-connector"></div>
+                </div>
+    
+                <div class="nextgen-section">
+                    <div class="nextgen-cards-row">
+                        <div class="nextgen-card">
+                            <h5>内置模块 Agent 化</h5>
+                            <ul>
+                                <li>基础模块 API 化</li>
+                                <li>复杂模块 Agent 化</li>
+                            </ul>
+                        </div>
+    
+                        <div class="nextgen-card">
+                            <h5>工程文件格式优化</h5>
+                            <ul>
+                                <li>AI 友好的文件格式</li>
+                                <li>直接读写脚本、Meta文件、Prefab</li>
+                            </ul>
+                        </div>
+    
+                        <div class="nextgen-card">
+                            <h5>Package (场景/功能)</h5>
+                            <ul>
+                                <li>Agent化 / MCP化</li>
+                                <li>AI 直接编写脚本</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="value-card" style="border-color: #0369A1; background: #F0F9FF; margin-top: auto;">
+                <h4>企业级交付</h4>
+                <p>提供 SaaS 和私有化部署，满足数据安全、定制化和规模化诉求，实现商业价值闭环。</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span>UNITY CHINA AI ROADMAP 2026</span>
+        <span style="font-weight: 700;">INTERNAL CONFIDENTIAL</span>
+        <span>PAGE 04</span>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unity China AI Strategy - Roadmap with Image</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            /* Sophisticated Palette (Shared) */
+            --bg-color: #F1F5F9;
+            --slide-bg: #FFFFFF;
+            --card-bg: #FFFFFF;
+            --border-color: #E2E8F0;
+            
+            --text-main: #0F172A;
+            --text-sub: #64748B;
+            
+            /* Accents */
+            --blue: #2563EB;
+            --teal: #0D9488;
+            --rose: #E11D48;
+            --indigo: #4F46e5;
+            --orange: #F59E0B;
+            --green: #10B981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.1) 0px, transparent 50%), 
+                              radial-gradient(at 100% 100%, rgba(13, 148, 136, 0.05) 0px, transparent 50%);
+            font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* The Frame Container */
+        .slide-frame {
+            width: 96vw;
+            height: 94vh;
+            background-color: var(--slide-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 
+                0 20px 50px -12px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(0,0,0,0.02);
+            padding: 3vh 3vw;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header (10%) */
+        .header {
+            height: 10vh;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2vh;
+            padding-bottom: 1vh;
+            flex-shrink: 0;
+        }
+        .header h1 { 
+            font-size: 4vh; 
+            font-weight: 800; 
+            color: var(--text-main); 
+            letter-spacing: -0.02em;
+        }
+        .header .subtitle { 
+            font-size: 2vh; 
+            color: #0F766E; 
+            background: #F0FDFA; 
+            padding: 0.6vh 1.2vw; 
+            border-radius: 20px; 
+            font-weight: 600; 
+            letter-spacing: 0.05em;
+            border: 1px solid #CCFBF1;
+        }
+
+        /* Content Area - Flexible - 占据中间空间 */
+        .content-area {
+            display: flex;
+            flex-direction: row;
+            flex: 1;
+            gap: 1.5vw;
+            min-height: 0;
+            margin-bottom: 1.5vh;
+        }
+
+        /* Roadmap Section - 左侧压缩到三分之一 */
+        .roadmap-container {
+            flex: 0 0 33.33%;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100%;
+        }
+
+        .roadmap-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 1.2vw;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .quarter-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1vh 1vw;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+        }
+
+        /* Active Quarter Highlight */
+        .quarter-card.active {
+            border: 1px solid #BFDBFE;
+            background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%);
+            box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.1);
+        }
+        .quarter-card.active::before {
+            content: "CURRENT FOCUS";
+            position: absolute;
+            top: -10px;
+            right: 1.2vw;
+            background: var(--blue);
+            color: white;
+            font-size: 1.2vh;
+            font-weight: 700;
+            padding: 0.3vh 0.6vw;
+            border-radius: 100px;
+            letter-spacing: 0.05em;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1.2vh;
+            border-bottom: 1px solid #F1F5F9;
+            padding-bottom: 1vh;
+        }
+        .q-title { font-size: 2.3vh; font-weight: 800; color: var(--text-main); letter-spacing: -0.02em; }
+        .q-sub { font-size: 1.5vh; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.05em; }
+        .active .q-title { color: var(--blue); }
+        .active .q-sub { color: var(--blue); }
+
+        .task-list { 
+            list-style: none; 
+            overflow-y: auto; 
+            flex: 1;
+        }
+        .task-list::-webkit-scrollbar { width: 4px; }
+        .task-list::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 2px; }
+
+        .task-item {
+            margin-bottom: 1.2vh;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5vw;
+        }
+        
+        /* Modern Badges */
+        .tag {
+            font-size: 1.2vh;
+            font-weight: 700;
+            padding: 0.2vh 0;
+            border-radius: 4px;
+            white-space: nowrap;
+            margin-top: 0.3vh;
+            width: 4.4vw; 
+            text-align: center;
+            flex-shrink: 0;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+        .tag.prod { background: #DBEAFE; color: #1E40AF; } /* Blue */
+        .tag.tech { background: #F1F5F9; color: #475569; } /* Slate */
+        .tag.data { background: #FFEDD5; color: #9A3412; } /* Orange */
+        .tag.eco { background: #FCE7F3; color: #9D174D; }  /* Pink */
+
+        .task-content {
+            text-align: left;
+            flex: 1;
+        }
+        .task-content strong { display: block; font-size: 1.5vh; color: var(--text-main); margin-bottom: 0.2vh; font-weight: 600; }
+        .task-content span { font-size: 1.4vh; color: var(--text-sub); line-height: 1.3; display: block; }
+
+        /* Image Section - 右侧扩大到三分之二 */
+        .image-section {
+            flex: 0 0 66.67%;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5vh;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .image-section img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        /* Demos Section (调整高度) */
+        .demos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5vw;
+            height: 22vh;
+            flex-shrink: 0;
+        }
+
+        .demo-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5vh 1.5vw;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .demo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1vh;
+        }
+        .demo-title { font-size: 2.3vh; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 0.6vw; }
+        
+        .roi-badge { 
+            background: #ECFDF5; 
+            color: #059669; 
+            font-weight: 700; 
+            padding: 0.4vh 1vw; 
+            border-radius: 100px; 
+            font-size: 1.4vh; 
+            border: 1px solid #A7F3D0;
+        }
+
+        .demo-desc {
+            font-size: 1.5vh;
+            color: var(--text-sub);
+            margin-bottom: 1vh;
+            background: #F8FAFC;
+            padding: 1vh;
+            border-radius: 8px;
+            border-left: 3px solid #CBD5E1;
+            line-height: 1.4;
+        }
+        .demo-desc strong { color: var(--text-main); font-weight: 600; }
+
+        .workflow-viz {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto; 
+            background: #FFFFFF;
+            border: 1px dashed #E2E8F0;
+            padding: 0.8vh 1vw;
+            border-radius: 8px;
+        }
+
+        .wf-step {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            padding: 0.6vh 0.8vw;
+            text-align: center;
+            min-width: 15%;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .wf-step-title { font-size: 1.4vh; font-weight: 600; color: #334155; display: block; }
+        .wf-step-sub { font-size: 1.3vh; color: #94A3B8; display: block; margin-top: 0.3vh; }
+        
+        .wf-arrow { color: #CBD5E1; font-size: 1.9vh; }
+
+    </style>
+</head>
+<body>
+
+    <div class="slide-frame">
+        <div class="header">
+            <h1>执行路线图 <span style="font-size: 2.5vh; color:#64748b; font-weight:400; margin-left: 1vw;">(EXECUTION ROADMAP)</span></h1>
+            <div class="subtitle">SCALE & MONETIZE</div>
+        </div>
+
+        <div class="content-area">
+            <!-- Roadmap Container - 左侧 -->
+            <div class="roadmap-container">
+            <div class="roadmap-grid">
+            <!-- Q1 -->
+            <div class="quarter-card active">
+                <div class="q-header">
+                    <span class="q-title">Q1</span>
+                    <span class="q-sub">基础设施</span>
+                </div>
+                <ul class="task-list">
+                    <li class="task-item">
+                        <span class="tag prod">PROD</span>
+                        <div class="task-content">
+                            <strong>Codely 1.0 发布</strong>
+                            <span>CLI / IDE / Web 三端同步上线。</span>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <span class="tag tech">TECH</span>
+                        <div class="task-content">
+                            <strong>Functools 核心链路</strong>
+                            <span>实现 AssetDatabase 和 SceneGraph 读写权限。</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Q2 -->
+            <div class="quarter-card">
+                <div class="q-header">
+                    <span class="q-title">Q2</span>
+                    <span class="q-sub">商业突破</span>
+                </div>
+                <ul class="task-list">
+                    <li class="task-item">
+                        <span class="tag prod">KILLER APP</span>
+                        <div class="task-content">
+                            <strong>试玩广告工作流</strong>
+                            <span>面向买量市场的自动化生成工具。</span>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <span class="tag data">BIZ</span>
+                        <div class="task-content">
+                            <strong>KA 客户签约</strong>
+                            <span>首批 50 家游戏厂商付费验证。</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Q3 -->
+            <div class="quarter-card">
+                <div class="q-header">
+                    <span class="q-title">Q3</span>
+                    <span class="q-sub">深度集成</span>
+                </div>
+                <ul class="task-list">
+                    <li class="task-item">
+                        <span class="tag prod">PROD</span>
+                        <div class="task-content">
+                            <strong>Agentic Editor Beta</strong>
+                            <span>嵌入 Unity Editor 的智能助手。</span>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <span class="tag tech">TECH</span>
+                        <div class="task-content">
+                            <strong>多模态输入</strong>
+                            <span>支持图片生成场景和语音指令。</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Q4 -->
+            <div class="quarter-card">
+                <div class="q-header">
+                    <span class="q-title">Q4</span>
+                    <span class="q-sub">生态构建</span>
+                </div>
+                <ul class="task-list">
+                    <li class="task-item">
+                        <span class="tag eco">AI</span>
+                        <div class="task-content">
+                            <strong>垂类模型微调</strong>
+                            <span>基于积累数据 Fine-tune 7B 参数模型。</span>
+                        </div>
+                    </li>
+                    <li class="task-item">
+                        <span class="tag eco">MKT</span>
+                        <div class="task-content">
+                            <strong>Agent 插件市场</strong>
+                            <span>第三方开发者上传自定义 Agent。</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            </div>
+            </div>
+
+            <!-- Image Section - 右侧 -->
+            <div class="image-section">
+                <img src="iShot_2026-01-20_10.51.00.png" alt="Development Environment Screenshot">
+            </div>
+        </div>
+
+        <!-- Demos Grid -->
+        <div class="demos-grid">
+            <!-- Demo 1 -->
+            <div class="demo-panel">
+                <div class="demo-header">
+                    <div class="demo-title">🎮 杀手级应用：试玩广告生成器</div>
+                    <div class="roi-badge">效率提升 50 倍</div>
+                </div>
+                <div class="demo-desc">
+                    <strong>场景：</strong> 营销人员输入"制作一个 30 秒的 RPG 战斗试玩，三回合后引导下载"。<br>
+                    <strong>价值：</strong> 解决买量素材制作成本高 ($500+/个)、周期长 (3-5天) 的痛点。
+                </div>
+                <div class="workflow-viz">
+                    <div class="wf-step">用户输入<span class="wf-step-sub">自然语言 Prompt</span></div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-step" style="border-color: var(--blue); color: var(--blue)">Codely Agent<span class="wf-step-sub">逻辑与场景生成</span></div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-step" style="border-color: var(--rose); color: var(--rose)">Agent 校验<span class="wf-step-sub">自动试玩通过</span></div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-step" style="background: #0f172a; color: #fff; border:none">HTML5 包<span class="wf-step-sub" style="color:#94a3b8">可直接投放</span></div>
+                </div>
+            </div>
+
+            <!-- Demo 2 -->
+            <div class="demo-panel">
+                <div class="demo-header">
+                    <div class="demo-title">🏗️ 愿景：编辑器智能助手</div>
+                    <div class="roi-badge">零门槛上手</div>
+                </div>
+                <div class="demo-desc">
+                    <strong>场景：</strong> 独立开发者指令"把场景调成赛博朋克风格，替换所有路灯模型"。<br>
+                    <strong>价值：</strong> 让策划和美术也能像资深程序一样，精准控制引擎的每一个参数。
+                </div>
+                <div class="workflow-viz">
+                    <div class="wf-step">指令输入<span class="wf-step-sub">IDE / Editor</span></div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-step" style="border-color: var(--teal); color: var(--teal)">File Agent<span class="wf-step-sub">全工程资产检索</span></div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-step" style="border-color: var(--indigo); color: var(--indigo)">Editor API<span class="wf-step-sub">批量参数修改</span></div>
+                    <div class="wf-arrow">→</div>
+                    <div class="wf-step" style="background: #0f172a; color: #fff; border:none">实时视口<span class="wf-step-sub" style="color:#94a3b8">所见即所得</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
