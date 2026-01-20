@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>团结引擎AI化架构</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --space: 20px;
+            --space-lg: 40px;
+            --radius-lg: 16px;
+            --shadow: 0 12px 40px rgba(2, 6, 23, 0.10);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background:
+                radial-gradient(1200px 800px at 20% 10%, rgba(99, 102, 241, 0.18) 0%, rgba(99, 102, 241, 0) 60%),
+                radial-gradient(1000px 700px at 80% 30%, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 55%),
+                linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            color: #0f172a;
+            overflow: hidden; /* 强制单页 */
+            margin: 0 auto;
+        }
+
+        /* 16:9 视窗容器 */
+        .viewport {
+            width: min(100vw, calc(100vh * 16 / 9));
+            aspect-ratio: 16 / 9;
+            position: relative;
+            padding: var(--space);
+            box-sizing: border-box;
+        }
+
+        /* 固定设计画布（整体等比缩放） */
+        .stage {
+            --scale: 1;
+            width: 1920px;
+            height: 1080px;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(var(--scale));
+            transform-origin: center;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+        
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            text-shadow: 0 8px 24px rgba(2, 6, 23, 0.10);
+            margin: 0;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: rgba(15, 23, 42, 0.72);
+            margin-top: 5px;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 0;
+        }
+
+        /* 通用卡片样式 */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(12px);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(15, 23, 42, 0.10);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-label {
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(15, 23, 42, 0.62);
+            margin-bottom: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1;
+        }
+
+        .panel-icon {
+            width: 27px;
+            height: 27px;
+            display: block;
+            flex: 0 0 auto;
+        }
+
+        /* 1. 输入层 (Top) */
+        .input-layer {
+            flex: 0 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-box {
+            background: rgba(255, 255, 255, 0.92);
+            color: #0f172a;
+            border-radius: 12px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 10px 24px rgba(2, 6, 23, 0.08);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s;
+        }
+
+        .input-box:hover {
+            transform: translateY(-2px);
+        }
+
+        .input-icon {
+            font-size: 36px;
+            background: rgba(15, 23, 42, 0.06);
+            padding: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .input-content h3 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .input-content p {
+            font-size: 15px;
+            color: rgba(15, 23, 42, 0.62);
+        }
+
+        /* 2. 核心层 (Middle - Expanded) */
+        .core-layer {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.10) 0%, rgba(56, 189, 248, 0.10) 100%);
+            border: 1px solid rgba(15, 23, 42, 0.10);
+            display: grid;
+            grid-template-columns: 250px 1fr 250px;
+            gap: var(--space);
+            position: relative;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        /* 核心层容器，包含核心层和生态接入 */
+        .core-layer-wrapper {
+            display: flex;
+            gap: var(--space-lg);
+            flex: 1;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        .core-left,
+        .core-center,
+        .core-right {
+            margin-top: 30px !important;
+            min-width: 0;
+        }
+        
+        /* 核心层 - 左列 (生态/模型) */
+        .core-left {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space);
+        }
+
+        /* 核心层 - 中列 (大脑) */
+        .core-center {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.76) 100%);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px solid rgba(79, 70, 229, 0.22);
+            box-shadow: 0 18px 60px rgba(79, 70, 229, 0.18), 0 12px 40px rgba(2, 6, 23, 0.10);
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            transform: none;
+        }
+
+        .core-center::before {
+            content: "";
+            position: absolute;
+            inset: -80px -80px auto -80px;
+            height: 220px;
+            background: radial-gradient(closest-side, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0));
+            filter: blur(8px);
+            z-index: -1;
+        }
+
+        .brain-icon {
+            font-size: 56px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 10px 18px rgba(2, 6, 23, 0.16));
+        }
+
+        .brain-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .brain-desc {
+            font-size: 18px;
+            color: #0f172a;
+            font-weight: 700;
+            max-width: 92%;
+            line-height: 1.5;
+            margin-bottom: var(--space);
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.14) 0%, rgba(56, 189, 248, 0.12) 100%);
+            border: 1px solid rgba(79, 70, 229, 0.18);
+            box-shadow: 0 10px 26px rgba(79, 70, 229, 0.12);
+        }
+
+        .brain-to-subagents {
+            width: 100%;
+            text-align: center;
+            font-size: 22px;
+            color: rgba(79, 70, 229, 0.55);
+            margin: -8px 0 10px;
+            user-select: none;
+        }
+
+        .subagents-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+        }
+
+        .agent-chip {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: center;
+            border: 1px solid rgba(15, 23, 42, 0.10);
+        }
+
+        /* 核心层 - 右列 (安全/执行) */
+        .core-right {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space);
+        }
+
+        /* 外部生态接入（独立于核心层） */
+        .ecosystem-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+            flex: 0 0 280px;
+            align-self: stretch;
+        }
+
+        .ecosystem-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.16) 0%, rgba(56, 189, 248, 0.16) 100%);
+            padding: 18px 18px 16px;
+            border-radius: 10px;
+            border: 2px solid rgba(79, 70, 229, 0.35);
+            box-shadow: 0 22px 70px rgba(79, 70, 229, 0.20), 0 16px 50px rgba(2, 6, 23, 0.14);
+            position: relative;
+            margin-top: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ecosystem-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            border-radius: 10px 0 0 10px;
+            background: linear-gradient(180deg, rgba(79, 70, 229, 0.9) 0%, rgba(56, 189, 248, 0.9) 100%);
+        }
+
+        .ecosystem-badge {
+            align-self: flex-start;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(15, 23, 42, 0.80);
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(79, 70, 229, 0.22);
+            border-radius: 999px;
+            padding: 6px 10px;
+            margin-left: 6px;
+        }
+
+        .ecosystem-card h4 {
+            font-size: 22px;
+            margin-bottom: 4px;
+            color: #4f46e5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            padding-left: 6px;
+        }
+
+        .ecosystem-card ul {
+            list-style: none;
+            font-size: 18px;
+            color: rgba(15, 23, 42, 0.80);
+            padding-left: 0;
+            margin: 0;
+        }
+        
+        .ecosystem-card li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 14px;
+            line-height: 1.45;
+        }
+        
+        .ecosystem-card li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #4f46e5;
+        }
+
+        .ecosystem-arrow {
+            text-align: center;
+            font-size: 32px;
+            color: rgba(15, 23, 42, 0.35);
+            z-index: 10;
+            position: absolute;
+            left: calc(-1 * (var(--space-lg) / 2) - 16px);
+            top: 50%;
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        .small-card {
+            background: rgba(255, 255, 255, 0.78);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(15, 23, 42, 0.10);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .small-card h4 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #4f46e5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .small-card ul {
+            list-style: none;
+            font-size: 16px;
+            color: rgba(15, 23, 42, 0.72);
+            padding-left: 5px;
+        }
+        
+        .small-card li {
+            margin-bottom: 4px;
+            position: relative;
+            padding-left: 12px;
+        }
+        
+        .small-card li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #4f46e5;
+        }
+
+        /* 3. 底层 (Bottom) */
+        .base-layer {
+            flex: 0 0 auto;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(15, 23, 42, 0.10);
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: var(--space);
+        }
+
+        .unity-brand {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-right: 1px solid rgba(15, 23, 42, 0.10);
+            padding-right: 20px;
+        }
+
+        .unity-logo {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .unity-text {
+            color: #0f172a;
+            font-weight: bold;
+            font-size: 26px;
+        }
+
+        .unity-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space);
+        }
+
+        .unity-box {
+            background: rgba(22, 163, 74, 0.06);
+            border: 1px solid rgba(22, 163, 74, 0.20);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .unity-box h5 {
+            color: #15803d;
+            font-size: 20px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .unity-box p {
+            font-size: 17px;
+            color: rgba(15, 23, 42, 0.70);
+            line-height: 1.4;
+        }
+
+        /* 连接箭头 */
+        .arrow-center {
+            text-align: center;
+            font-size: 36px;
+            color: rgba(15, 23, 42, 0.35);
+            margin: -10px 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewport">
+    <div class="stage">
+    <div class="header">
+        <h1 class="title">团结引擎AI化架构</h1>
+        <div class="subtitle">从意图到引擎：新一代团结引擎AI创作平台</div>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- 1. 输入层：明确区分 Chat 和 GUI -->
+        <div class="input-layer">
+            <div class="input-box">
+                <div class="input-icon">💬</div>
+                <div class="input-content">
+                    <h3>Codely 交互界面 (Chat / CLI)</h3>
+                    <p>自然语言对话 • 截图、文档、素材上传 • 命令行指令</p>
+                </div>
+            </div>
+            <div class="input-box">
+                <div class="input-icon">🖱️</div>
+                <div class="input-content">
+                    <h3>团结编辑器 GUI (输入端)</h3>
+                    <p>点击、右键、选中 • 场景交互 • 面板操作</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow-center">⬇</div>
+
+        <!-- 2. Codely 核心层 -->
+        <div class="core-layer-wrapper">
+        <div class="glass-panel core-layer">
+            <div class="panel-label" style="position: absolute; top: 10px; left: 15px;">
+                <img class="panel-icon" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQwIiBoZWlnaHQ9IjY0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNzEgMTc1LjM2NHYyODkuNTgzbDI0OSAxNDQuNDA0IDI0OS0xNDQuNDA0VjE3NS4zNjRMMzIwIDMwLjY1IDcxIDE3NS4zNjRabTQ3Mi4wMTYgMTUuMTYxLjAwMSAyNTguOTQ0TDMyMCA1NzguNTUxIDk2Ljk4MyA0NDkuNDY5bC4wMDEtMjU4Ljk0NEwzMjAgNjEuNDQ5bDIyMy4wMTYgMTI5LjA3NloiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJtNDAxLjg0OCA0MzIuMzAzLS4wMDQtMjQuMzc1aDQuOTg0YzExLjM4NCAwIDI1LjExOS04LjA2NCAzMi4yMDMtMjIuMDI5IDIuNzEzLTYuODEzIDMuMjg4LTkuMzI4IDMuMjg4LTI4LjM3MXYtMjAuMDU5bDYuOTU3LTcuODcxYzMuNzk0LTQuMTkgNi45NTYtOC44ODUgNi45NTYtOS42NDdsMzAuOTkzLS4wMDItLjAwNCAxMy4yMDQtNi45NTYgMi40MTJjLTQuMDQ4IDEuMzk2LTguMzQ4IDMuOTM1LTEwLjM3MiA2LjIyLTMuNDE1IDMuODA5LTMuNTQyIDQuNTcxLTMuNTQyIDE3LjY0NyAwIDguMjUyLS43NTkgMTYuNjMxLTEuODk3IDIxLjIwMS0yLjQwMyA5LjE0MS05LjIzMyAyMS45NjMtMTYuMDY0IDMwLjA4OC01LjY5MSA2Ljg1Ni0xNy45NiAxNS40ODktMjQuNzkxIDE3LjY0Ny03LjMzNiAyLjE1OC0xMy41NTUgMy45MzUtMjEuNzUxIDMuOTM1WiIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Im00MDEuODQ4IDIwNy44NTMtLjAwNCAyNC4zNzVoNC45ODRjMTEuMzg0IDAgMjUuMTE5IDguMDY1IDMyLjIwMyAyMi4wMyAyLjcxMyA2LjgxMyAzLjI4OCA5LjMyOCAzLjI4OCAyOC4zNzF2MjAuMDU5bDYuOTU3IDcuODcxYzMuNzk0IDQuMTg5IDYuOTU2IDguODg1IDYuOTU2IDkuNjQ3bDMwLjk5My4wMDEtLjAwNC0xMy4yMDMtNi45NTYtMi40MTJjLTQuMDQ4LTEuMzk2LTguMzQ4LTMuOTM1LTEwLjM3Mi02LjIyMS0zLjQxNS0zLjgwOC0zLjU0Mi00LjU3LTMuNTQyLTE3LjY0NiAwLTguMjUyLS43NTktMTYuNjMxLTEuODk3LTIxLjIwMi0yLjQwMy05LjE0LTkuMjMzLTIxLjk2My0xNi4wNjQtMzAuMDg4LTUuNjkxLTYuODU1LTE3Ljk2LTE1LjQ4OC0yNC43OTEtMTcuNjQ2LTcuMzM2LTIuMTU4LTEzLjU1NS0zLjkzNi0yMS43NTEtMy45MzZaTTIzOC4xNTIgNDMyLjMwM2wuMDA0LTI0LjM3NWgtNC45ODRjLTExLjM4NCAwLTI1LjExOS04LjA2NC0zMi4yMDMtMjIuMDI5LTIuNzEzLTYuODEzLTMuMjg4LTkuMzI4LTMuMjg4LTI4LjM3MXYtMjAuMDU5bC02Ljk1Ny03Ljg3MWMtMy43OTQtNC4xOS02Ljk1Ni04Ljg4NS02Ljk1Ni05LjY0N2wtMzAuOTkzLS4wMDIuMDA0IDEzLjIwNCA2Ljk1NiAyLjQxMmM0LjA0OCAxLjM5NiA4LjM0OCAzLjkzNSAxMC4zNzIgNi4yMiAzLjQxNSAzLjgwOSAzLjU0MiA0LjU3MSAzLjU0MiAxNy42NDcgMCA4LjI1Mi43NTkgMTYuNjMxIDEuODk3IDIxLjIwMSAyLjQwMyA5LjE0MSA5LjIzMyAyMS45NjMgMTYuMDY0IDMwLjA4OCA1LjY5MSA2Ljg1NiAxNy45NiAxNS40ODkgMjQuNzkxIDE3LjY0NyA3LjMzNiAyLjE1OCAxMy41NTUgMy45MzUgMjEuNzUxIDMuOTM1WiIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Im0yMzguMTUyIDIwNy44NTMuMDA0IDI0LjM3NWgtNC45ODRjLTExLjM4NCAwLTI1LjExOSA4LjA2NS0zMi4yMDMgMjIuMDMtMi43MTMgNi44MTMtMy4yODggOS4zMjgtMy4yODggMjguMzcxdjIwLjA1OWwtNi45NTcgNy44NzFjLTMuNzk0IDQuMTg5LTYuOTU2IDguODg1LTYuOTU2IDkuNjQ3bC0zMC45OTMuMDAxLjAwNC0xMy4yMDMgNi45NTYtMi40MTJjNC4wNDgtMS4zOTYgOC4zNDgtMy45MzUgMTAuMzcyLTYuMjIxIDMuNDE1LTMuODA4IDMuNTQyLTQuNTcgMy41NDItMTcuNjQ2IDAtOC4yNTIuNzU5LTE2LjYzMSAxLjg5Ny0yMS4yMDIgMi40MDMtOS4xNCA5LjIzMy0yMS45NjMgMTYuMDY0LTMwLjA4OCA1LjY5MS02Ljg1NSAxNy45Ni0xNS40ODggMjQuNzkxLTE3LjY0NiA3LjMzNi0yLjE1OCAxMy41NTUtMy45MzYgMjEuNzUxLTMuOTM2Wk0yODEuNTQ4IDIyNi4wMTRjLTIuNzczIDEuMjY5LTYuNTU1IDMuOTM1LTguNDQ2IDUuOTY2LTcuNDM4IDcuOTk4LTcuMzEyIDYuMjItNy4zMTIgODguMzUyIDAgNzAuNTguMjUyIDc1LjY1NyAyLjM5NSA4MC4zNTQgMS4yNjEgMi43OTMgMy45MDggNi42MDEgNS45MjUgOC41MDUgNy41NjUgNy4xMDkgOS4yMDMgNy4zNjMgNTYuNjA2IDcuMzYzaDQzLjQ5NHYtMjYuNDdoLTgxLjk0NlYyNTAuMDc1aDgxLjk0NnYtMjYuNDczaC00My43NDZjLTM5Ljk2NSAwLTQ0LjM3Ny4yNTQtNDguOTE2IDIuNDEyWiIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==" alt="">
+                Codely AI Platform 核心平台
+            </div>
+
+            <!-- 左侧：模型与上下文 -->
+            <div class="core-left" style="margin-top: 30px;">
+                <div class="small-card">
+                    <h4>🧠 智能上下文</h4>
+                    <ul>
+                        <li>项目知识</li>
+                        <li>开发规范</li>
+                        <li>会话历史</li>
+                        <li>决策记录</li>
+                    </ul>
+                </div>
+                <div class="small-card">
+                    <h4>🔧 执行工具集 (Agentic Tools)</h4>
+                    <ul>
+                        <li>文件操作 / Git 管理</li>
+                        <li>构建 / 测试 / 运行器</li>
+                        <li>Unity Tool (自动化驱动)</li>
+                    </ul>
+                </div>
+             
+              
+            </div>
+
+            <!-- 中间：大脑与 Subagents -->
+            <div class="core-center" style="margin-top: 30px;">
+                <div class="brain-icon">⚡</div>
+                <div class="brain-title">Codely Agent Orchestrator 智能指挥官</div>
+                <div class="brain-desc">
+                    理解意图 → 规划任务 → 调度执行 → 验证结果
+                </div>
+
+                <div class="brain-to-subagents">⬇</div>
+                
+                <div style="width: 100%; margin-bottom: 10px; text-align: center; font-size: 18px; opacity: 0.9;">专项子智能体 (SUBAGENTS)</div>
+                <div class="subagents-grid">
+                    <div class="agent-chip">🎨 策划设计</div>
+                    <div class="agent-chip">🎮 玩法实现</div>
+                    <div class="agent-chip">🖼️ UI / UX</div>
+                    <div class="agent-chip">🧪 测试 QA</div>
+                    <div class="agent-chip">⚡ 性能优化</div>
+                    <div class="agent-chip">📦 资源生成 / 管理</div>
+                </div>
+            </div>
+
+            <!-- 右侧：安全与工具 -->
+            <div class="core-right" style="margin-top: 30px;">
+                <div class="small-card">
+                    <h4>🤖 模型网关 (LLM Gateway)</h4>
+                    <ul>
+                        <li>推理大模型 (复杂规划)</li>
+                        <li>编程/垂类小模型 <strong>(专有调优)</strong></li>
+                        <li>BYOK 策略 (自带模型)</li>
+                    </ul>
+                </div>
+                <div class="small-card">
+                    <h4>🛡️ 人工干预 (Human-in-the-Loop)</h4>
+                    <ul>
+                        <li>关键操作人工审批</li>
+                        <li>变更差异预览 (Diff)</li>
+                        <li>日志记录与一键回滚</li>
+                    </ul>
+                </div>
+           
+            </div>
+        </div>
+
+        <!-- 外部生态接入（独立于核心层） -->
+        <div class="ecosystem-panel">
+            <div class="ecosystem-card">
+                <div class="ecosystem-arrow">⬇</div>
+                <div class="ecosystem-badge">Open Ecosystem</div>
+                <h4>🔌 开放生态</h4>
+                <ul>
+                    <li><strong>MCP 客户端</strong>: 外部工具能力扩展</li>
+                    <li><strong>插件系统</strong>: 定制化工作流 | 社区贡献</li>
+                    <li><strong>Agent2Agent 网关</strong>: 第三方 Agent 接入</li>
+                </ul>
+            </div>
+        </div>
+        </div>
+
+        <div class="arrow-center">⬇</div>
+
+        <!-- 3. 底层：Unity Engine (作为 API 和 Datasource) -->
+        <div class="glass-panel base-layer">
+            <div class="unity-brand">
+                <img class="unity-logo" src="data:image/jpeg;base64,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" alt="">
+                <div class="unity-text">团结引擎</div>
+                <div style="font-size: 12px; color: #888; margin-top: 5px;">API 接口与数据源</div>
+            </div>
+            
+            <div class="unity-details">
+                <div class="unity-box">
+                    <h5>📁 项目状态 (Project State)</h5>
+                    <p>持久化数据：Assets, Scenes, Scripts, Settings, Packages。</p>
+                </div>
+                <div class="unity-box">
+                    <h5>▶️ 运行状态 (Engine State)</h5>
+                    <p>运行时数据：PlayMode 状态, Profiler 数据, Console 日志。</p>
+                </div>
+                <div class="unity-box">
+                    <h5>⚙️ C# Editor APIs</h5>
+                    <p>自动化桥梁：Scripting, AssetDatabase, BuildPipeline 等接口。</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</div>
+    <script>
+        (function () {
+            const BASE_W = 1920;
+            const BASE_H = 1080;
+
+            function fit() {
+                const viewport = document.querySelector('.viewport');
+                const stage = document.querySelector('.stage');
+                if (!viewport || !stage) return;
+
+                const rect = viewport.getBoundingClientRect();
+                const style = getComputedStyle(viewport);
+                const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+                const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+                const availW = Math.max(0, rect.width - padX);
+                const availH = Math.max(0, rect.height - padY);
+
+                const scale = Math.min(availW / BASE_W, availH / BASE_H);
+                stage.style.setProperty('--scale', String(scale));
+            }
+
+            window.addEventListener('resize', fit);
+            window.addEventListener('orientationchange', fit);
+            window.addEventListener('load', fit);
+            fit();
+        })();
+    </script>
+</body>
+</html>
