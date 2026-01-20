@@ -8,29 +8,28 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
         :root {
-            --bg-color: #F1F5F9;
+            --bg-color: #F5F7FA;
             --slide-bg: #FFFFFF;
             --card-bg: #FFFFFF;
-            --border-color: #CBD5E1;
+            --border-color: #E2E8F0;
             --text-main: #1E293B;
             --text-sub: #64748B;
-            --blue: #475569;
-            --blue-light: #64748B;
-            --indigo: #475569;
-            --rose: #B91C1C;
-            --teal: #0F766E;
-            --green: #059669;
+            --blue: #3B82F6;
+            --blue-light: #60A5FA;
+            --indigo: #6366F1;
+            --rose: #EF4444;
+            --teal: #14B8A6;
+            --green: #10B981;
             --slate-800: #1E293B;
-            --purple: #6366F1;
-            --pink: #BE185D;
+            --purple: #8B5CF6;
+            --pink: #EC4899;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background-color: var(--bg-color);
-            background-image: radial-gradient(at 0% 0%, rgba(71, 85, 105, 0.02) 0px, transparent 50%), 
-                              radial-gradient(at 100% 100%, rgba(71, 85, 105, 0.02) 0px, transparent 50%);
+            background-image: none;
             font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
             color: var(--text-main);
             height: 100vh;
@@ -45,8 +44,8 @@
             width: 96vw;
             height: 94vh;
             background-color: var(--slide-bg);
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
             padding: 2vh 2vw;
             display: flex;
             flex-direction: column;
@@ -71,11 +70,11 @@
             letter-spacing: -0.02em;
         }
         .header .subtitle { 
-            font-size: 1.6vh; 
+            font-size: 1.5vh; 
             color: #475569; 
             background: #F1F5F9; 
-            padding: 0.6vh 1.2vw; 
-            border-radius: 20px; 
+            padding: 0.5vh 1vw; 
+            border-radius: 16px; 
             font-weight: 600; 
             letter-spacing: 0.05em;
             border: 1px solid #CBD5E1;
@@ -92,11 +91,11 @@
         .panel {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 6px;
             padding: 1.2vh 1.2vw;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
             gap: 0.5vh;
             overflow: hidden;
         }
@@ -165,38 +164,39 @@
 
         /* Vision Section Style */
         .section-header {
-            font-size: 1.6vh; font-weight: 700; color: #475569;
+            font-size: 1.6vh; font-weight: 700; color: #334155;
             display: flex; align-items: center; gap: 0.6vw; margin-bottom: 0.8vh;
         }
         .section-header::before { content: ''; width: 3px; height: 1.5vh; background: #64748B; border-radius: 2px; }
 
-        .vision-card { margin-bottom: 0.5vh; }
-        .vision-card h4 { font-size: 1.8vh; font-weight: 700; color: var(--text-main); margin-bottom: 0.6vh; }
-        .vision-card p { font-size: 1.4vh; color: var(--text-sub); line-height: 1.5; }
+        .vision-card { margin-bottom: 0.8vh; }
+        .vision-card h4 { font-size: 1.6vh; font-weight: 700; color: #334155; margin-bottom: 0.5vh; }
+        .vision-card p { font-size: 1.3vh; color: #64748B; line-height: 1.6; }
 
         .content-block { margin-bottom: 0.5vh; }
         .content-block p { font-size: 1.4vh; color: var(--text-sub); line-height: 1.5; }
 
         .pain-box {
             background: #FEF2F2;
-            border: 1px solid #FECDD3;
-            border-left: 3px solid #DC2626;
+            border: 1.5px solid #FECDD3;
+            border-left: 3px solid #EF4444;
             border-radius: 6px;
-            padding: 1.5vh;
+            padding: 1.2vh 1vw;
             margin-top: 0.5vh;
         }
-        .pain-title { color: #B91C1C; font-weight: 700; font-size: 1.5vh; margin-bottom: 1vh; }
+        .pain-title { color: #B91C1C; font-weight: 700; font-size: 1.4vh; margin-bottom: 0.8vh; }
         .pain-list li { 
-            font-size: 1.3vh; 
+            font-size: 1.2vh; 
             color: #991B1B; 
-            margin-bottom: 0.5vh; 
+            margin-bottom: 0.4vh; 
             list-style: none;
             padding-left: 1vw;
             position: relative;
+            line-height: 1.5;
         }
         .pain-list li::before {
             content: "•";
-            color: #DC2626;
+            color: #EF4444;
             font-weight: bold;
             position: absolute;
             left: 0;
@@ -222,15 +222,15 @@
 
         .node {
             background: #FFFFFF;
-            border: 1px solid #CBD5E1;
+            border: 1.5px solid #CBD5E1;
             border-radius: 6px;
-            padding: 0.8vh 1.5vw;
+            padding: 0.8vh 1.2vw;
             text-align: center;
-            font-size: 1.5vh;
+            font-size: 1.4vh;
             font-weight: 600;
-            color: #334155;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-            min-width: 9vw;
+            color: #475569;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            min-width: 8vw;
         }
 
         .brain-box {
@@ -287,26 +287,26 @@
             width: 100%;
         }
         .moat-col {
-            background: #F0FDF4;
-            border: 1px solid #BBF7D0;
+            background: #ECFDF5;
+            border: 1.5px solid #A7F3D0;
             border-left: 3px solid #10B981;
-            padding: 1.5vh;
+            padding: 1.2vh 1vw;
             border-radius: 6px;
         }
-        .moat-header { color: #047857; font-weight: 600; font-size: 1.5vh; margin-bottom: 1vh; text-align: center; }
-        .moat-detail { font-size: 1.3vh; color: #065F46; line-height: 1.5; }
+        .moat-header { color: #047857; font-weight: 700; font-size: 1.4vh; margin-bottom: 0.8vh; text-align: center; }
+        .moat-detail { font-size: 1.2vh; color: #065F46; line-height: 1.6; }
 
         .kernel-box {
             width: 100%;
             background: #1E293B;
-            color: #F1F5F9;
+            color: #F8FAFC;
             text-align: center;
-            padding: 1vh 2vh;
+            padding: 1.5vh 2vh;
             border-radius: 6px;
-            font-size: 1.8vh;
-            font-weight: 600;
+            font-size: 1.6vh;
+            font-weight: 700;
             letter-spacing: 0.5px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
             border: 1px solid #334155;
         }
 
@@ -534,21 +534,23 @@
         }
         .editor-center-card {
             flex: 1;
-            background: linear-gradient(135deg, #E2E8F0 0%, #F1F5F9 100%);
-            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            border: 2px solid #CBD5E1;
             border-radius: 8px;
-            padding: 3vh 1vw;
+            padding: 2.5vh 1vw;
             margin: 1vh 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
             position: relative;
             z-index: 10;
         }
         .editor-center-card h5 {
-            font-size: 1.5vh;
-            font-weight: 700;
-            color: #1F2937;
-            margin-bottom: 0.4vh;
+            font-size: 1.8vh;
+            font-weight: 800;
+            color: #1E293B;
+            margin-bottom: 1.5vh;
             text-align: center;
+            padding-bottom: 1vh;
+            border-bottom: 2px solid #CBD5E1;
         }
         .editor-center-card .editor-parts {
             display: flex;
@@ -558,10 +560,10 @@
             margin-top: 2.8vh;
         }
         .editor-part {
-            background: #F9FAFB;
-            border: 1px solid #D1D5DB;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
             border-radius: 6px;
-            padding: 1vh 0.8vw;
+            padding: 1.2vh 0.8vw;
             text-align: center;
             flex: 1;
         }
@@ -590,41 +592,45 @@
             border-color: #9CA3AF;
         }
         .editor-part span {
-            font-size: 1.5vh;
+            font-size: 1.4vh;
             font-weight: 700;
-            color: #1F2937;
+            color: #334155;
             display: block;
             margin-bottom: 0.8vh;
         }
         .editor-part strong {
             display: block;
-            font-size: 1.3vh;
-            color: #374151;
+            font-size: 1.2vh;
+            color: #475569;
             margin-bottom: 0.2vh;
         }
         .flow-process-box {
-            background: rgba(255, 255, 255, 0.6);
-            border-radius: 8px;
-            padding: 2vh 2vw;
+            background: #F8FAFC;
+            border-radius: 6px;
+            padding: 1.5vh 1.5vw;
             margin-top: 1vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 1.5vw;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            gap: 1vw;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
             border: 1px solid #E2E8F0;
         }
         .flow-step {
-            font-size: 1.5vh;
+            font-size: 1.3vh;
             font-weight: 600;
-            color: #334155;
+            color: #475569;
             text-align: center;
             flex-shrink: 0;
+            padding: 0.5vh 0.8vw;
+            background: #FFFFFF;
+            border-radius: 4px;
+            border: 1px solid #E2E8F0;
         }
         .flow-arrow {
-            font-size: 2vh;
+            font-size: 1.8vh;
             font-weight: 600;
-            color: #64748B;
+            color: #94A3B8;
             margin: 0;
             flex-shrink: 0;
         }
@@ -639,15 +645,15 @@
             width: 100%;
         }
         .agent-chip {
-            background: rgba(255, 255, 255, 0.7);
-            border: 1px solid #CBD5E1;
-            border-radius: 6px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 4px;
             padding: 0.8vh 0.6vw;
             text-align: center;
-            font-size: 1.2vh;
+            font-size: 1.1vh;
             font-weight: 500;
-            color: #334155;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            color: #475569;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
         }
         .arrow-connector {
             position: relative;
@@ -821,7 +827,7 @@
             background: #F8FAFC;
             border-left: 3px solid #64748B;
             border-radius: 6px;
-            padding: 0.7vh 0.6vw;
+            padding: 0.8vh 0.8vw;
             margin-top: 0;
             border: 1px solid #E2E8F0;
         }
@@ -881,12 +887,12 @@
 
         .flow-box {
             width: 100%;
-            background: linear-gradient(135deg, #475569 0%, #64748B 100%);
-            border: 1px solid #334155;
-            border-radius: 8px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
             padding: 1.2vh 1.2vw;
             margin: 0 auto;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
             position: relative;
             z-index: 2;
         }
@@ -901,13 +907,13 @@
         .flow-box-title {
             font-size: 1.4vh;
             font-weight: 600;
-            color: #F1F5F9;
+            color: #1E293B;
             margin-bottom: 0.6vh;
         }
 
         .flow-box-desc {
             font-size: 1.1vh;
-            color: #E2E8F0;
+            color: #334155;
             line-height: 1.5;
         }
 
@@ -1020,7 +1026,7 @@
                         </div>
 
                         <div class="core-center">
-                            <div style="width: 100%; margin-bottom: 1vh; text-align: center; font-size: 1.5vh; font-weight: 600; color: #334155;">专项子智能体 (SUBAGENTS)</div>
+                            <div style="width: 100%; margin-bottom: 0.8vh; text-align: center; font-size: 1.3vh; font-weight: 600; color: #475569; padding-top: 0.5vh; border-top: 1px solid #E2E8F0;">专项子智能体 (SUBAGENTS)</div>
                             <div class="subagents-grid">
                                 <div class="agent-chip">🎨 策划设计</div>
                                 <div class="agent-chip">🎮 玩法实现</div>
@@ -1049,17 +1055,17 @@
                                     • <strong>Build Pipeline:</strong> 自动化打包与部署。
                                 </div>
                             </div>
-                            <div class="moat-col" style="background: #F0FDFA; border-color: #A7F3D0; border-left: 3px solid #14B8A6;">
+                            <div class="moat-col" style="background: #F0FDFA; border-color: #A7F3D0; border-left: 3px solid #14B8A6; padding: 1.2vh 1vw;">
                                 <div class="moat-header" style="color: #0F766E;">资产 (Assets)</div>
-                                <div class="moat-detail" style="color: #134E4A;">
+                                <div class="moat-detail" style="color: #134E4A; font-size: 1.2vh;">
                                     • Asset store<br>
                                     • 2D/3D/视频生成<br>
                                     • 资产处理pipeline
                                 </div>
                             </div>
-                            <div class="moat-col" style="background: #FDF2F8; border-color: #FBCFE8; border-left: 3px solid #EC4899;">
+                            <div class="moat-col" style="background: #FDF2F8; border-color: #FBCFE8; border-left: 3px solid #EC4899; padding: 1.2vh 1vw;">
                                 <div class="moat-header" style="color: #BE185D;">Agent Market</div>
-                                <div class="moat-detail" style="color: #9F1239;">
+                                <div class="moat-detail" style="color: #9F1239; font-size: 1.2vh;">
                                     • 第一方专业Agent<br>
                                     • 第三方Agent<br>
                                     • 第三方MCP集成
